@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -18,6 +19,7 @@ import app.cartogliss.geo.Units
 import app.cartogliss.location.Fix
 import app.cartogliss.settings.AngleFormat
 import app.cartogliss.settings.DistanceUnit
+import app.cartogliss.ui.screens.SharePositionButtons
 import java.util.Locale
 
 /** Pin popup: facts about the map centre, and actions on it. */
@@ -37,9 +39,14 @@ fun PinDialog(
         title = { Text("Map centre") },
         text = {
             Column {
-                Text(Coords.formatLat(lat, angleFormat), fontFamily = FontFamily.Monospace)
-                Text(Coords.formatLon(lon, angleFormat), fontFamily = FontFamily.Monospace)
-                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Coords.formatLat(lat, angleFormat), fontFamily = FontFamily.Monospace)
+                        Text(Coords.formatLon(lon, angleFormat), fontFamily = FontFamily.Monospace)
+                    }
+                    SharePositionButtons(lat, lon)
+                }
+                Spacer(Modifier.height(8.dp))
                 if (fix == null) {
                     Text("No GPS position", color = MaterialTheme.colorScheme.outline)
                 } else {

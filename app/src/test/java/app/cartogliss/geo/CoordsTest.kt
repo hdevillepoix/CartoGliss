@@ -67,4 +67,28 @@ class CoordsTest {
         // What is displayed can be typed back.
         assertEquals(-6.5, CoordInput.parse(Coords.formatLon(-6.5, AngleFormat.SIGNED), isLat = false)!!, 1e-9)
     }
+
+    @Test
+    fun plain_sixDecimalsNoSpace() {
+        assertEquals("-31.950527,115.860457", Coords.plain(-31.9505271, 115.8604569))
+        assertEquals("0.000000,-0.500000", Coords.plain(-0.0000001, -0.5))
+        assertEquals("https://www.google.com/maps/search/?api=1&query=46.204400,6.143200", Coords.googleMapsUrl(46.2044, 6.1432))
+    }
+
+    @Test
+    fun iso8601_localAndUtc() {
+        val t = java.time.Instant.parse("2026-12-02T06:32:05.789Z")
+        assertEquals("2026-12-02T14:32:05+08:00", Times.isoLocal(t, java.time.ZoneId.of("Australia/Perth")))
+        assertEquals("2026-12-02T06:32:05Z", Times.isoUtc(t))
+        assertEquals("2026-12-02T06:32:00Z", Times.isoUtc(java.time.Instant.parse("2026-12-02T06:32:00Z")))
+    }
+
+    @Test
+    fun shortAge() {
+        assertEquals("0\"", Times.shortAge(-1))
+        assertEquals("42\"", Times.shortAge(42))
+        assertEquals("12'", Times.shortAge(12 * 60 + 59))
+        assertEquals("5h", Times.shortAge(5 * 3600 + 3599))
+        assertEquals("3d", Times.shortAge(3 * 86400 + 10))
+    }
 }

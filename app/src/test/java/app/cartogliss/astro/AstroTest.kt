@@ -59,4 +59,31 @@ class AstroTest {
         assertNull(a.nextUv3)
         assertTrue(a.uvNow < 3)
     }
+
+    @Test
+    fun sunriseSunsetAzimuths_geneva() {
+        // Summer solstice: the sun rises in the north-east and sets in the north-west.
+        val june = Astro.compute(46.2044, 6.1432, 375.0, ZonedDateTime.of(2026, 6, 21, 12, 0, 0, 0, ZoneId.of("Europe/Zurich")))
+        assertEquals(54.0, june.sunRiseAzimuthDeg!!, 3.0)
+        assertEquals(306.0, june.sunSetAzimuthDeg!!, 3.0)
+        // Equinox: close to due east and west.
+        val march = Astro.compute(46.2044, 6.1432, 375.0, ZonedDateTime.of(2026, 3, 20, 12, 0, 0, 0, ZoneId.of("Europe/Zurich")))
+        assertEquals(90.0, march.sunRiseAzimuthDeg!!, 3.0)
+        assertEquals(270.0, march.sunSetAzimuthDeg!!, 3.0)
+    }
+
+    @Test
+    fun moonPhase_knownFullMoon() {
+        // Full moon 2024-04-23 23:49 UTC.
+        val a = Astro.compute(46.2044, 6.1432, 0.0, ZonedDateTime.of(2024, 4, 23, 23, 0, 0, 0, ZoneId.of("UTC")))
+        assertEquals(org.shredzone.commons.suncalc.MoonPhase.Phase.FULL_MOON, a.moonPhase)
+    }
+
+    @Test
+    fun moonEmoji_mirroredInTheSouth() {
+        val p = org.shredzone.commons.suncalc.MoonPhase.Phase.WAXING_CRESCENT
+        assertEquals("🌒", Astro.moonEmoji(p, southern = false))
+        assertEquals("🌘", Astro.moonEmoji(p, southern = true))
+        assertEquals("🌕", Astro.moonEmoji(org.shredzone.commons.suncalc.MoonPhase.Phase.FULL_MOON, southern = true))
+    }
 }
