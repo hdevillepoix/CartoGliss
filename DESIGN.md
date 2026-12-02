@@ -58,6 +58,9 @@ direction of movement is indicated by an arrow (triangle with no fill).
 >   - The "centre on my position" button sits under the zoom controls. It is disabled until a fix exists, and stale fixes count.
 > - State bar (M3), left to right: map/stats toggle · target status · Pin · satellites (used/visible) · record · menu.
 >   - Tapping the target status centres the map on the target; a long-press clears it.
+>   - **Addition (2026-12-02, #4): course correction.** Next to the target distance, the turn needed to head for the target: `← 23°` (left), `→ 23°` (right), `↑ 0°` (on course). It is the angle from the average course to the bearing to the target, in (−180°, 180°].
+>     - Average course = course over ground: the bearing from the oldest fix of the last 10 s to the newest.
+>     - Shown only once the course is established: the last fix is recent, the 10 s window is covered by fixes (±1.5 s), every fix in it is faster than 0.5 m/s, their GPS bearings stay within 45° of their circular mean, and at least 3 m were covered.
 >   - The GPS on/off toggle is not remembered across restarts: GPS is on at launch.
 > - Stats view (M3):
 >   - Altitude is above mean sea level where the phone provides it (Android 14+), otherwise GPS ellipsoid height.

@@ -37,6 +37,8 @@ data class StateBarState(
     val showingStats: Boolean,
     /** "1.23 km", or null when there is no target. "—" when there is a target but no position. */
     val targetDistance: String?,
+    /** Turn needed to head for the target, e.g. "← 23°"; null until the course is established. */
+    val targetCorrection: String? = null,
     val targetName: String?,
     val gpsOn: Boolean,
     val satsUsed: Int,
@@ -117,11 +119,31 @@ private fun RowScope.TargetCell(s: StateBarState, a: StateBarActions, modifier: 
         if (s.targetDistance == null) {
             Text("No target", color = MaterialTheme.colorScheme.outline, fontSize = 13.sp)
         } else {
-            Text(s.targetDistance, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = TARGET_GREEN_UI, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(s.targetDistance, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = TARGET_GREEN_UI, maxLines = 1)
+                s.targetCorrection?.let {
+                    Text(
+                        it,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 8.dp).semantics { contentDescription = correctionDescription(it) },
+                    )
+                }
+            }
             s.targetName?.let {
                 Text(it, fontSize = 11.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+private fun correctionDescription(c: String): String {
+    val deg = c.filter { it.isDigit() }
+    return when (c.first()) {
+        '←' -> "Turn left $deg degrees"
+        '→' -> "Turn right $deg degrees"
+        else -> "On course"
     }
 }
 
