@@ -147,12 +147,14 @@ And of course a download button.
 > - **Implementation (M7):**
 >   - The screen downloads from the map's current source. Modes are Move / **Paint** (default) / Rectangle / Erase. One finger draws in the drawing modes; two fingers always pan and pinch. Tapping paints one square.
 >   - The selection is stored as grid cells of mixed levels (painting at different zooms combines exactly), so per-level tile counts are exact. It survives leaving the screen, but not an app restart.
->   - The level list shows a tile count per level, with all/none shortcuts. Only the view's zoom is selected at first.
+>   - The level list shows a tile count per level, with all/none shortcuts. (Pre-selection: see the 2026-12-02 change below.)
 >   - The size estimate uses the average size of this source's cached tiles, or 25 kB if fewer than 50 are cached.
 >   - Above 50k tiles a warning about server quotas appears. Above 500k, downloading is refused.
 >   - Download jobs queue up and run one after another (WorkManager, foreground "dataSync" with a progress notification and Cancel). A "Wi-Fi only" switch is offered.
 >   - Already-cached and out-of-coverage tiles are skipped. HTTP 429/503 gets one retry after 10 s; other failures are counted and shown.
 >   - Downloaded tiles go into the same permanent cache as browsed ones.
+> - **Change (2026-12-02, #2):** zoom levels pre-selected by default are the source's min zoom down to max(10, the view's zoom), within the source's range. Pressing Download remembers the selected levels for that source (saved in settings, survives restarts), and they are pre-selected next time instead of the default.
+> - **Fix (2026-12-02, #2):** the map canvas is clipped to its bounds. Tiles straddling the top edge used to draw over the Move/Paint/Rectangle/Erase row, hiding all or half of it.
 #### (multiple entries) List of starred map sources
 
 > **Addition (2026-11-21): layers button on the map.** A layers button (two stacked diamonds) sits in the map's right-hand column, below centre-on-GPS. It opens a popup listing the starred, non-hidden sources by short name only (no categories), with a check on the current one. Sources whose key is missing are greyed out. A last entry, "More…", opens the More maps list. The starred list in the menu stays as well.

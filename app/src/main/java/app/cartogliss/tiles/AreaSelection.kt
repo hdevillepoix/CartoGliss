@@ -98,3 +98,19 @@ class AreaSelection(initial: Collection<Cell> = emptyList()) {
 
     private fun key(x: Int, y: Int): Long = (x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFFL)
 }
+
+/** Which zoom levels the download screen pre-selects. */
+object DownloadLevels {
+    /** Levels selected by default go at least this deep. */
+    const val DEFAULT_MAX = 10
+
+    /**
+     * The levels selected at the last download of this source ([saved], clamped to the source's
+     * range), or by default every level from [minZoom] down to max([DEFAULT_MAX], [viewZoom]).
+     */
+    fun initial(saved: Set<Int>?, minZoom: Int, maxZoom: Int, viewZoom: Int): Set<Int> {
+        saved?.filter { it in minZoom..maxZoom }?.toSet()?.takeIf { it.isNotEmpty() }?.let { return it }
+        val deepest = minOf(maxZoom, maxOf(DEFAULT_MAX, viewZoom))
+        return (minZoom..deepest).toSet()
+    }
+}

@@ -83,6 +83,8 @@ data class Settings(
     val storageTree: String? = null,
     /** The first-launch "choose a folder" question was answered. */
     val storagePrompted: Boolean = false,
+    /** Zoom levels selected at the last download, per source id. */
+    val downloadLevels: Map<String, Set<Int>> = emptyMap(),
 ) {
     companion object {
         val DEFAULT_STARRED = setOf("osm-standard", "opentopomap")

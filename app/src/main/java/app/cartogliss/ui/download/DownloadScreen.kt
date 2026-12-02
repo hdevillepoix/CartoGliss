@@ -59,6 +59,7 @@ import app.cartogliss.map.MapViewport
 import app.cartogliss.tiles.AreaSelection
 import app.cartogliss.tiles.Cell
 import app.cartogliss.tiles.DownloadJob
+import app.cartogliss.tiles.DownloadLevels
 import app.cartogliss.tiles.DownloadWorker
 import app.cartogliss.ui.map.DragHandler
 import app.cartogliss.ui.map.MapOverlay
@@ -68,6 +69,7 @@ import app.cartogliss.ui.map.ZoomControls
 import app.cartogliss.ui.screens.ScreenScaffold
 import app.cartogliss.ui.screens.formatBytes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.floor
 import kotlin.math.max
@@ -105,7 +107,7 @@ fun DownloadScreen(onBack: () -> Unit) {
     var mode by remember { mutableStateOf(Mode.PAINT) }
     val area = DownloadSelection.area
     var version by remember { mutableIntStateOf(0) } // bumped on every selection change
-    var levels by remember { mutableStateOf(setOf(vp.zoom)) }
+    var levels by remember { mutableStateOf(DownloadLevels.initial(s.downloadLevels[source.id], source.minZoom, source.maxZoom, vp.zoom)) }
     var wifiOnly by remember { mutableStateOf(false) }
     var rect by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
     var avgTileBytes by remember { mutableLongStateOf(DEFAULT_TILE_BYTES) }
@@ -298,6 +300,7 @@ fun DownloadScreen(onBack: () -> Unit) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                             ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            container.appScope.launch { container.settings.setDownloadLevels(source.id, levels) }
                             DownloadWorker.enqueue(
                                 context,
                                 DownloadJob(source.id, source.name, levels.sorted(), area.cells().toList()),
