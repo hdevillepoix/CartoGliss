@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -77,6 +78,15 @@ class SettingsRepository(
         it[K.shownTracks] = if (shown) current + fileName else current - fileName
     }
 
+    suspend fun setBaroCalibration(c: BaroCalibration?) = store.edit {
+        if (c == null) {
+            it.remove(K.baroRef); it.remove(K.baroAt)
+        } else {
+            it[K.baroRef] = c.seaLevelHpa
+            it[K.baroAt] = c.atMs
+        }
+    }
+
     /** Switch the map to another tile source, keeping the position. */
     suspend fun setSource(sourceId: String) = store.edit { it[K.vpSource] = sourceId }
 
@@ -123,6 +133,7 @@ class SettingsRepository(
             shownTracks = p[K.shownTracks] ?: d.shownTracks,
             storageTree = p[K.storageTree],
             storagePrompted = p[K.storagePrompted] ?: false,
+            baroCalibration = p[K.baroRef]?.let { BaroCalibration(it, p[K.baroAt] ?: 0L) },
         )
     }
 
@@ -152,5 +163,7 @@ class SettingsRepository(
         val trackBuffer = intPreferencesKey("track.bufferPoints")
         val storageTree = stringPreferencesKey("storage.tree")
         val storagePrompted = booleanPreferencesKey("storage.prompted")
+        val baroRef = doublePreferencesKey("baro.seaLevelHpa")
+        val baroAt = longPreferencesKey("baro.calibratedAt")
     }
 }

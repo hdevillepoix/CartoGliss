@@ -48,6 +48,12 @@ data class Target(
     val name: String? = null,
 )
 
+data class BaroCalibration(
+    val seaLevelHpa: Double,
+    /** When it was set (epoch ms), to show its age: weather changes the pressure. */
+    val atMs: Long,
+)
+
 data class Viewport(
     val lat: Double = 0.0,
     val lon: Double = 0.0,
@@ -83,6 +89,8 @@ data class Settings(
     val storageTree: String? = null,
     /** The first-launch "choose a folder" question was answered. */
     val storagePrompted: Boolean = false,
+    /** Barometric altitude calibration (sea-level reference pressure); null = standard 1013.25 hPa. */
+    val baroCalibration: BaroCalibration? = null,
 ) {
     companion object {
         val DEFAULT_STARRED = setOf("osm-standard", "opentopomap")

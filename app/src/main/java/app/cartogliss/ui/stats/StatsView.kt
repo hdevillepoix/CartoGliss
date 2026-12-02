@@ -1,6 +1,13 @@
 package app.cartogliss.ui.stats
 
 import androidx.compose.foundation.background
+import kotlinx.coroutines.launch
+import app.cartogliss.location.Baro
+import app.cartogliss.appContainer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,6 +71,26 @@ fun StatsView(
     val alt = fix?.altitudeM ?: 0.0
     var astro by remember { mutableStateOf<AstroInfo?>(null) }
 
+    // Barometer: runs while the stats view is visible (#6).
+    val container = LocalContext.current.appContainer
+    LifecycleStartEffect(Unit) {
+        container.pressure.acquire()
+        onStopOrDispose { container.pressure.release() }
+    }
+    val hpa by container.pressure.hpa.collectAsStateWithLifecycle()
+    var calibrating by remember { mutableStateOf(false) }
+    val calHpa = hpa
+    if (calibrating && calHpa != null) {
+        BaroCalibrationDialog(
+            hpa = calHpa,
+            gpsAltitudeM = fix?.takeIf { it.ageMs(nowNanos) < Fix.RECENT_MS }?.altitudeM,
+            distanceUnit = settings.distanceUnit,
+            calibrated = settings.baroCalibration != null,
+            onSet = { c -> container.appScope.launch { container.settings.setBaroCalibration(c) } },
+            onDismiss = { calibrating = false },
+        )
+    }
+
     // Recompute every minute, and when the position moves by ~1 km (0.01°).
     val key = Triple((lat * 100).roundToInt(), (lon * 100).roundToInt(), (alt / 100).roundToInt())
     LaunchedEffect(key) {
@@ -91,6 +118,19 @@ fun StatsView(
             Row2("Accuracy", fix.accuracyM?.let { Units.distance(it.toDouble(), settings.distanceUnit) } ?: "—")
             Row2("Speed", fix.speedMps?.let { Units.speed(it.toDouble(), settings.speedUnit) } ?: "—")
             SharePositionButtons(fix.lat, fix.lon)
+        }
+
+        if (container.pressure.available) {
+            val p = hpa
+            val cal = settings.baroCalibration
+            val ref = cal?.seaLevelHpa ?: Baro.STANDARD_HPA
+            Row2(
+                "Baro altitude",
+                p?.let { Units.altitude(Baro.altitude(it, ref), settings.distanceUnit) } ?: "…",
+                sub = cal?.let { "calibrated " + ageLabel((System.currentTimeMillis() - it.atMs) / 1000) } ?: "not calibrated",
+                onClick = if (p != null) ({ calibrating = true }) else null,
+            )
+            Row2("Pressure", p?.let { String.format(Locale.ROOT, "%.1f hPa", it) } ?: "…")
         }
 
         Section(if (fix == null) "Sun & Moon (at map centre)" else "Sun & Moon")
@@ -142,7 +182,8 @@ private fun bearingLabel(deg: Double) = String.format(Locale.ROOT, "%03.0f° %s"
 private fun ageLabel(s: Long): String = when {
     s < 60 -> "${s} s ago"
     s < 3600 -> "${s / 60} min ago"
-    else -> "${s / 3600} h ago"
+    s < 2 * 86400 -> "${s / 3600} h ago"
+    else -> "${s / 86400} d ago"
 }
 
 @Composable
@@ -157,8 +198,18 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun Row2(label: String, value: String, mono: Boolean = false, sub: String? = null, wide: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
+private fun Row2(
+    label: String,
+    value: String,
+    mono: Boolean = false,
+    sub: String? = null,
+    wide: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
         // Wide rows (ISO timestamps) give the value more room and a smaller font, so it stays on one line.
         Text(label, modifier = Modifier.weight(if (wide) 0.28f else 0.4f), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.weight(if (wide) 0.72f else 0.6f), verticalAlignment = Alignment.Bottom) {

@@ -68,6 +68,10 @@ direction of movement is indicated by an arrow (triangle with no fill).
 >     - Sunrise and sunset show the sun's bearing at that moment (e.g. `054° NE`), smaller and greyer than the time.
 >     - Moon phase is shown as an emoji (8 phases, from commons-suncalc's closest phase). The emoji show the northern-hemisphere view, so in the southern hemisphere waxing and waning are swapped to match what you see.
 >     - A Time section at the bottom shows the current time and the last fix time, each in local time and UTC as ISO 8601 to the second (`2026-12-02T14:32:05+08:00`, `2026-12-02T06:32:05Z`), plus the fix age. "Last fix" moved there from Position.
+>   - **Addition (2026-12-02, #6): barometric altitude.** If the device has a barometer (`TYPE_PRESSURE`), Position shows "Baro altitude" and "Pressure" (hPa); without one they're hidden. The sensor runs only while the stats view is visible, lightly smoothed.
+>     - Altitude uses the international standard atmosphere, `44330 · (1 − (p/p₀)^(1/5.255))` m, with the sea-level reference p₀ = 1013.25 hPa until calibrated.
+>     - Tapping "Baro altitude" opens the calibration: "Use GPS altitude" (needs a recent fix with altitude) or type a known altitude (in m, or ft with miles). Either way p₀ is worked out from the current pressure. "Reset" goes back to 1013.25 hPa.
+>     - The calibration is saved in settings (survives restarts) with its time; the row says "calibrated 3 h ago" or "not calibrated", since weather changes the pressure. Barometric altitude is not used for recorded tracks.
 >   - The UV figures are labelled as a clear-sky estimate.
 > - Location (M2): the permission is requested the first time the map opens. GPS and the compass run only while the map screen is visible (track recording will hold GPS on in M6). Updates arrive every 1 s from the GPS provider.
 

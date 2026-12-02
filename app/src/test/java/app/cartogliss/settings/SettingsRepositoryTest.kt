@@ -100,4 +100,14 @@ class SettingsRepositoryTest {
         r.setViewport(Viewport(overzoom = 3.0))
         assertEquals(1.0, r.settings.first().viewport.overzoom, 0.0)
     }
+
+    @Test
+    fun baroCalibration_roundTripAndReset() = runTest(UnconfinedTestDispatcher()) {
+        val r = repo(backgroundScope)
+        assertNull(r.settings.first().baroCalibration)
+        r.setBaroCalibration(BaroCalibration(1021.4, 1_765_000_000_000L))
+        assertEquals(BaroCalibration(1021.4, 1_765_000_000_000L), r.settings.first().baroCalibration)
+        r.setBaroCalibration(null)
+        assertNull(r.settings.first().baroCalibration)
+    }
 }
