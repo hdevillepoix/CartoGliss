@@ -64,7 +64,7 @@ direction of movement is indicated by an arrow (triangle with no fill).
 >   - Without a fix, the sun/moon/UV figures use the map centre and say so.
 >   - Rise/set times are for today, local time.
 >   - **Additions (2026-12-02, #5):**
->     - Position has "Share map link" (a Google Maps `maps/search/?api=1&query=lat,lon` link through the share sheet) and "Copy lat,long" (clipboard). Both use decimal degrees with 6 decimals and no space (`-31.950527,115.860457`), whatever the angle format. The Pin dialog has the same two actions for the map centre.
+>     - Two buttons sit beside the latitude/longitude lines, stacked: share icon + "GMaps" (a Google Maps `maps/search/?api=1&query=lat,lon` link through the share sheet) and a copy icon ("lat,long" to the clipboard). Both use decimal degrees with 6 decimals and no space (`-31.950527,115.860457`), whatever the angle format. The Pin dialog has the same two buttons beside the map-centre coordinates.
 >     - Sunrise and sunset show the sun's bearing at that moment (e.g. `054° NE`), smaller and greyer than the time.
 >     - Moon phase is shown as an emoji (8 phases, from commons-suncalc's closest phase). The emoji show the northern-hemisphere view, so in the southern hemisphere waxing and waning are swapped to match what you see.
 >     - A Time section at the bottom shows the current time in local time and UTC, and the last fix time in UTC only with its age in brackets, as ISO 8601 to the second (`2026-12-02T14:32:05+08:00`, `2026-12-02T06:32:05Z (3")`). The age is compact: `42"` seconds, `12'` minutes, `5h`, `3d`, without "ago". "Last fix" moved there from Position.
