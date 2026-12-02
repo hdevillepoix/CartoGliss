@@ -82,4 +82,13 @@ class CoordsTest {
         assertEquals("2026-12-02T06:32:05Z", Times.isoUtc(t))
         assertEquals("2026-12-02T06:32:00Z", Times.isoUtc(java.time.Instant.parse("2026-12-02T06:32:00Z")))
     }
+
+    @Test
+    fun shortAge() {
+        assertEquals("0\"", Times.shortAge(-1))
+        assertEquals("42\"", Times.shortAge(42))
+        assertEquals("12'", Times.shortAge(12 * 60 + 59))
+        assertEquals("5h", Times.shortAge(5 * 3600 + 3599))
+        assertEquals("3d", Times.shortAge(3 * 86400 + 10))
+    }
 }

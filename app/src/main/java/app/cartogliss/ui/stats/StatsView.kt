@@ -112,12 +112,16 @@ fun StatsView(
         if (fix == null) {
             Row2("GPS", "no fix yet")
         } else {
-            Row2("Latitude", Coords.formatLat(fix.lat, settings.angleFormat), mono = true)
-            Row2("Longitude", Coords.formatLon(fix.lon, settings.angleFormat), mono = true)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Row2("Latitude", Coords.formatLat(fix.lat, settings.angleFormat), mono = true)
+                    Row2("Longitude", Coords.formatLon(fix.lon, settings.angleFormat), mono = true)
+                }
+                SharePositionButtons(fix.lat, fix.lon)
+            }
             Row2("Altitude", fix.altitudeM?.let { Units.altitude(it, settings.distanceUnit) } ?: "—")
             Row2("Accuracy", fix.accuracyM?.let { Units.distance(it.toDouble(), settings.distanceUnit) } ?: "—")
             Row2("Speed", fix.speedMps?.let { Units.speed(it.toDouble(), settings.speedUnit) } ?: "—")
-            SharePositionButtons(fix.lat, fix.lon)
         }
 
         if (container.pressure.available) {
@@ -127,7 +131,7 @@ fun StatsView(
             Row2(
                 "Baro altitude",
                 p?.let { Units.altitude(Baro.altitude(it, ref), settings.distanceUnit) } ?: "…",
-                sub = cal?.let { "calibrated " + ageLabel((System.currentTimeMillis() - it.atMs) / 1000) } ?: "not calibrated",
+                sub = cal?.let { "calibrated ${Times.shortAge((System.currentTimeMillis() - it.atMs) / 1000)} ago" } ?: "not calibrated",
                 onClick = if (p != null) ({ calibrating = true }) else null,
             )
             Row2("Pressure", p?.let { String.format(Locale.ROOT, "%.1f hPa", it) } ?: "…")
@@ -170,21 +174,13 @@ fun StatsView(
         Row2("UTC", Times.isoUtc(now), mono = true, wide = true)
         if (fix != null) {
             val fixAt = Instant.ofEpochMilli(fix.timeMs)
-            Row2("Last fix", Times.isoLocal(fixAt, zone), mono = true, wide = true)
-            Row2("Fix (UTC)", Times.isoUtc(fixAt), mono = true, wide = true)
-            Row2("Fix age", ageLabel(fix.ageMs(nowNanos) / 1000))
+            Row2("Last fix", Times.isoUtc(fixAt), mono = true, wide = true, sub = "(${Times.shortAge(fix.ageMs(nowNanos) / 1000)})")
         }
     }
 }
 
 private fun bearingLabel(deg: Double) = String.format(Locale.ROOT, "%03.0f° %s", deg, Geo.compass16(deg))
 
-private fun ageLabel(s: Long): String = when {
-    s < 60 -> "${s} s ago"
-    s < 3600 -> "${s / 60} min ago"
-    s < 2 * 86400 -> "${s / 3600} h ago"
-    else -> "${s / 86400} d ago"
-}
 
 @Composable
 private fun Section(title: String) {

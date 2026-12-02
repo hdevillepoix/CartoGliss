@@ -67,11 +67,11 @@ direction of movement is indicated by an arrow (triangle with no fill).
 >     - Position has "Share map link" (a Google Maps `maps/search/?api=1&query=lat,lon` link through the share sheet) and "Copy lat,long" (clipboard). Both use decimal degrees with 6 decimals and no space (`-31.950527,115.860457`), whatever the angle format. The Pin dialog has the same two actions for the map centre.
 >     - Sunrise and sunset show the sun's bearing at that moment (e.g. `054° NE`), smaller and greyer than the time.
 >     - Moon phase is shown as an emoji (8 phases, from commons-suncalc's closest phase). The emoji show the northern-hemisphere view, so in the southern hemisphere waxing and waning are swapped to match what you see.
->     - A Time section at the bottom shows the current time and the last fix time, each in local time and UTC as ISO 8601 to the second (`2026-12-02T14:32:05+08:00`, `2026-12-02T06:32:05Z`), plus the fix age. "Last fix" moved there from Position.
+>     - A Time section at the bottom shows the current time in local time and UTC, and the last fix time in UTC only with its age in brackets, as ISO 8601 to the second (`2026-12-02T14:32:05+08:00`, `2026-12-02T06:32:05Z (3")`). The age is compact: `42"` seconds, `12'` minutes, `5h`, `3d`, without "ago". "Last fix" moved there from Position.
 >   - **Addition (2026-12-02, #6): barometric altitude.** If the device has a barometer (`TYPE_PRESSURE`), Position shows "Baro altitude" and "Pressure" (hPa); without one they're hidden. The sensor runs only while the stats view is visible, lightly smoothed.
 >     - Altitude uses the international standard atmosphere, `44330 · (1 − (p/p₀)^(1/5.255))` m, with the sea-level reference p₀ = 1013.25 hPa until calibrated.
 >     - Tapping "Baro altitude" opens the calibration: "Use GPS altitude" (needs a recent fix with altitude) or type a known altitude (in m, or ft with miles). Either way p₀ is worked out from the current pressure. "Reset" goes back to 1013.25 hPa.
->     - The calibration is saved in settings (survives restarts) with its time; the row says "calibrated 3 h ago" or "not calibrated", since weather changes the pressure. Barometric altitude is not used for recorded tracks.
+>     - The calibration is saved in settings (survives restarts) with its time; the row says "calibrated 3h ago" or "not calibrated", since weather changes the pressure. Barometric altitude is not used for recorded tracks.
 >   - The UV figures are labelled as a clear-sky estimate.
 > - Location (M2): the permission is requested the first time the map opens. GPS and the compass run only while the map screen is visible (track recording will hold GPS on in M6). Updates arrive every 1 s from the GPS provider.
 
