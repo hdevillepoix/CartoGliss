@@ -79,6 +79,7 @@ import app.cartogliss.kml.PlacemarkRef
 import app.cartogliss.ui.map.KmlLayerData
 import app.cartogliss.ui.map.hitTest
 import app.cartogliss.kml.Waypoint
+import app.cartogliss.location.CourseTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.FlowPreview
@@ -198,8 +199,17 @@ private fun MapContent(initial: Settings, onOpenMenu: () -> Unit, onOpenSources:
         onDispose { container.appScope.launch { container.settings.setViewport(vp.toViewport(currentSourceId)) } }
     }
 
+    // Course correction towards the target, once the average course is established (#4).
+    val courseTracker = remember { CourseTracker() }
+    LaunchedEffect(fix) { fix?.let(courseTracker::add) }
+    val correction = target?.let { t ->
+        val f = fix ?: return@let null
+        courseTracker.course(nowNanos)?.let { c -> CourseTracker.signedDelta(c, Geo.bearing(f.lat, f.lon, t.lat, t.lon)) }
+    }
+
     val barState = StateBarState(
         showingStats = showStats,
+        targetCorrection = correction?.let(CourseTracker::formatCorrection),
         targetDistance = target?.let { t -> fix?.let { Units.distance(Geo.distance(it.lat, it.lon, t.lat, t.lon), live.distanceUnit) } ?: "—" },
         targetName = target?.name,
         gpsOn = gpsOn,
