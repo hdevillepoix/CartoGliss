@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -109,6 +110,8 @@ fun MapView(
 
     Canvas(
         modifier
+            // Tiles straddle the edges; without clipping they draw over neighbouring UI (e.g. the download screen's mode row).
+            .clipToBounds()
             .onSizeChanged { size = it }
             .pointerInput(Unit) {
                 val tapSlop = viewConfiguration.touchSlop

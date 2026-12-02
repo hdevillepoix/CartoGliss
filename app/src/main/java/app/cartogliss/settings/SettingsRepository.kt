@@ -77,6 +77,11 @@ class SettingsRepository(
         it[K.shownTracks] = if (shown) current + fileName else current - fileName
     }
 
+    /** Remember the zoom levels downloaded for [sourceId], to pre-select them next time. */
+    suspend fun setDownloadLevels(sourceId: String, levels: Set<Int>) = store.edit {
+        it[K.downloadLevels(sourceId)] = levels.map(Int::toString).toSet()
+    }
+
     /** Switch the map to another tile source, keeping the position. */
     suspend fun setSource(sourceId: String) = store.edit { it[K.vpSource] = sourceId }
 
@@ -123,6 +128,11 @@ class SettingsRepository(
             shownTracks = p[K.shownTracks] ?: d.shownTracks,
             storageTree = p[K.storageTree],
             storagePrompted = p[K.storagePrompted] ?: false,
+            downloadLevels = p.asMap().entries.mapNotNull { (k, v) ->
+                val id = k.name.removePrefix(K.DOWNLOAD_LEVELS_PREFIX).takeIf { it != k.name } ?: return@mapNotNull null
+                val levels = (v as? Set<*>)?.mapNotNull { (it as? String)?.toIntOrNull() }?.toSet() ?: return@mapNotNull null
+                id to levels
+            }.toMap(),
         )
     }
 
@@ -152,5 +162,7 @@ class SettingsRepository(
         val trackBuffer = intPreferencesKey("track.bufferPoints")
         val storageTree = stringPreferencesKey("storage.tree")
         val storagePrompted = booleanPreferencesKey("storage.prompted")
+        const val DOWNLOAD_LEVELS_PREFIX = "download.levels."
+        fun downloadLevels(sourceId: String) = stringSetPreferencesKey(DOWNLOAD_LEVELS_PREFIX + sourceId)
     }
 }
