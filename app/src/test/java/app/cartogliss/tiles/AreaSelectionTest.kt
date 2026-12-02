@@ -54,4 +54,19 @@ class AreaSelectionTest {
         val s = AreaSelection(listOf(Cell(8, 10, 10), Cell(11, 100, 100), Cell(11, 101, 100), Cell(12, 300, 50)))
         for (z in 6..13) assertEquals("z$z", s.tileCount(z).toInt(), s.tiles(z).toSet().size)
     }
+
+    @Test
+    fun downloadLevels_defaultIsZ0To10OrDownToTheView() {
+        assertEquals((0..10).toSet(), DownloadLevels.initial(null, 0, 19, 6))
+        assertEquals((0..14).toSet(), DownloadLevels.initial(null, 0, 19, 14))
+        assertEquals((7..10).toSet(), DownloadLevels.initial(null, 7, 16, 8))
+        assertEquals((0..8).toSet(), DownloadLevels.initial(null, 0, 8, 5))
+    }
+
+    @Test
+    fun downloadLevels_savedSelectionWinsWithinRange() {
+        assertEquals(setOf(3, 12), DownloadLevels.initial(setOf(3, 12, 25), 0, 19, 6))
+        // Nothing left in range: back to the default.
+        assertEquals((0..10).toSet(), DownloadLevels.initial(setOf(25), 0, 19, 6))
+    }
 }

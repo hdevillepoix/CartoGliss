@@ -102,6 +102,19 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun downloadLevels_perSource() = runTest(UnconfinedTestDispatcher()) {
+        val r = repo(backgroundScope)
+        assertTrue(r.settings.first().downloadLevels.isEmpty())
+        r.setDownloadLevels("opentopomap", setOf(3, 4, 12))
+        r.setDownloadLevels("custom-1a2b3c4d", setOf(15))
+        val s = r.settings.first()
+        assertEquals(setOf(3, 4, 12), s.downloadLevels["opentopomap"])
+        assertEquals(setOf(15), s.downloadLevels["custom-1a2b3c4d"])
+        r.setDownloadLevels("opentopomap", setOf(5))
+        assertEquals(setOf(5), r.settings.first().downloadLevels["opentopomap"])
+    }
+
+    @Test
     fun baroCalibration_roundTripAndReset() = runTest(UnconfinedTestDispatcher()) {
         val r = repo(backgroundScope)
         assertNull(r.settings.first().baroCalibration)

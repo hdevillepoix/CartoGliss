@@ -89,6 +89,8 @@ data class Settings(
     val storageTree: String? = null,
     /** The first-launch "choose a folder" question was answered. */
     val storagePrompted: Boolean = false,
+    /** Zoom levels selected at the last download, per source id. */
+    val downloadLevels: Map<String, Set<Int>> = emptyMap(),
     /** Barometric altitude calibration (sea-level reference pressure); null = standard 1013.25 hPa. */
     val baroCalibration: BaroCalibration? = null,
 ) {
