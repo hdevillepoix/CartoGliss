@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -38,10 +39,14 @@ fun PinDialog(
         title = { Text("Map centre") },
         text = {
             Column {
-                Text(Coords.formatLat(lat, angleFormat), fontFamily = FontFamily.Monospace)
-                Text(Coords.formatLon(lon, angleFormat), fontFamily = FontFamily.Monospace)
-                SharePositionButtons(lat, lon)
-                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Coords.formatLat(lat, angleFormat), fontFamily = FontFamily.Monospace)
+                        Text(Coords.formatLon(lon, angleFormat), fontFamily = FontFamily.Monospace)
+                    }
+                    SharePositionButtons(lat, lon)
+                }
+                Spacer(Modifier.height(8.dp))
                 if (fix == null) {
                     Text("No GPS position", color = MaterialTheme.colorScheme.outline)
                 } else {
