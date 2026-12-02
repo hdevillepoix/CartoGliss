@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import app.cartogliss.kml.KmlRepository
 import app.cartogliss.location.HeadingTracker
+import app.cartogliss.location.PressureTracker
 import app.cartogliss.location.LocationTracker
 import app.cartogliss.settings.KeyProvider
 import app.cartogliss.settings.SettingsRepository
@@ -58,6 +59,7 @@ class AppContainer(context: Context) {
 
     val location = LocationTracker(context)
     val heading = HeadingTracker(context)
+    val pressure = PressureTracker(context)
 
     val sources = SourceRegistry(
         builtIns = runCatching {

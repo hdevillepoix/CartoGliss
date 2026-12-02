@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -82,6 +83,15 @@ class SettingsRepository(
         it[K.downloadLevels(sourceId)] = levels.map(Int::toString).toSet()
     }
 
+    suspend fun setBaroCalibration(c: BaroCalibration?) = store.edit {
+        if (c == null) {
+            it.remove(K.baroRef); it.remove(K.baroAt)
+        } else {
+            it[K.baroRef] = c.seaLevelHpa
+            it[K.baroAt] = c.atMs
+        }
+    }
+
     /** Switch the map to another tile source, keeping the position. */
     suspend fun setSource(sourceId: String) = store.edit { it[K.vpSource] = sourceId }
 
@@ -133,6 +143,7 @@ class SettingsRepository(
                 val levels = (v as? Set<*>)?.mapNotNull { (it as? String)?.toIntOrNull() }?.toSet() ?: return@mapNotNull null
                 id to levels
             }.toMap(),
+            baroCalibration = p[K.baroRef]?.let { BaroCalibration(it, p[K.baroAt] ?: 0L) },
         )
     }
 
@@ -164,5 +175,7 @@ class SettingsRepository(
         val storagePrompted = booleanPreferencesKey("storage.prompted")
         const val DOWNLOAD_LEVELS_PREFIX = "download.levels."
         fun downloadLevels(sourceId: String) = stringSetPreferencesKey(DOWNLOAD_LEVELS_PREFIX + sourceId)
+        val baroRef = doublePreferencesKey("baro.seaLevelHpa")
+        val baroAt = longPreferencesKey("baro.calibratedAt")
     }
 }

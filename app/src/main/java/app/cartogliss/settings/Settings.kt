@@ -48,6 +48,12 @@ data class Target(
     val name: String? = null,
 )
 
+data class BaroCalibration(
+    val seaLevelHpa: Double,
+    /** When it was set (epoch ms), to show its age: weather changes the pressure. */
+    val atMs: Long,
+)
+
 data class Viewport(
     val lat: Double = 0.0,
     val lon: Double = 0.0,
@@ -85,6 +91,8 @@ data class Settings(
     val storagePrompted: Boolean = false,
     /** Zoom levels selected at the last download, per source id. */
     val downloadLevels: Map<String, Set<Int>> = emptyMap(),
+    /** Barometric altitude calibration (sea-level reference pressure); null = standard 1013.25 hPa. */
+    val baroCalibration: BaroCalibration? = null,
 ) {
     companion object {
         val DEFAULT_STARRED = setOf("osm-standard", "opentopomap")
