@@ -18,6 +18,7 @@ import app.cartogliss.geo.Units
 import app.cartogliss.location.Fix
 import app.cartogliss.settings.AngleFormat
 import app.cartogliss.settings.DistanceUnit
+import app.cartogliss.ui.screens.SharePositionButtons
 import java.util.Locale
 
 /** Pin popup: facts about the map centre, and actions on it. */
@@ -39,7 +40,8 @@ fun PinDialog(
             Column {
                 Text(Coords.formatLat(lat, angleFormat), fontFamily = FontFamily.Monospace)
                 Text(Coords.formatLon(lon, angleFormat), fontFamily = FontFamily.Monospace)
-                Spacer(Modifier.height(12.dp))
+                SharePositionButtons(lat, lon)
+                Spacer(Modifier.height(4.dp))
                 if (fix == null) {
                     Text("No GPS position", color = MaterialTheme.colorScheme.outline)
                 } else {

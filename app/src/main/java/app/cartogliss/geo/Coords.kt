@@ -22,6 +22,15 @@ object Coords {
     fun format(lat: Double, lon: Double, f: AngleFormat): String =
         if (f == AngleFormat.SIGNED) "${signed(lat)}, ${signed(lon)}" else "${formatLat(lat, f)}  ${formatLon(lon, f)}"
 
+    /** "lat,lon" in decimal degrees with 6 decimals, whatever the angle format: for copying and links. */
+    fun plain(lat: Double, lon: Double): String {
+        fun d(v: Double) = String.format(Locale.ROOT, "%.6f", v).let { if (it.trimStart('-').all { c -> c == '0' || c == '.' }) it.trimStart('-') else it }
+        return "${d(lat)},${d(lon)}"
+    }
+
+    /** A Google Maps link that drops a pin at the position (Maps URLs, api=1). */
+    fun googleMapsUrl(lat: Double, lon: Double): String = "https://www.google.com/maps/search/?api=1&query=${plain(lat, lon)}"
+
     private fun signed(v: Double): String {
         val s = String.format(Locale.ROOT, "%.5f", v)
         return if (s.trimStart('-').all { it == '0' || it == '.' }) s.trimStart('-') else s // no "-0.00000"

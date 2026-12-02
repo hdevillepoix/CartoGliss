@@ -1,5 +1,7 @@
 package app.cartogliss.astro
 
+import org.shredzone.commons.suncalc.MoonIllumination
+import org.shredzone.commons.suncalc.MoonPhase
 import org.shredzone.commons.suncalc.MoonTimes
 import org.shredzone.commons.suncalc.SunPosition
 import org.shredzone.commons.suncalc.SunTimes
@@ -63,6 +65,10 @@ data class AstroInfo(
     val uvNow: Double,
     /** Next UVI = 3 crossing before the next sunset; null if there is none. */
     val nextUv3: Crossing?,
+    /** Sun azimuth (degrees, 0 = north, clockwise) at sunrise and sunset; null when there is none. */
+    val sunRiseAzimuthDeg: Double? = null,
+    val sunSetAzimuthDeg: Double? = null,
+    val moonPhase: MoonPhase.Phase? = null,
 )
 
 object Astro {
@@ -95,6 +101,38 @@ object Astro {
             sunElevationDeg = elevation,
             uvNow = uv,
             nextUv3 = crossing,
+            sunRiseAzimuthDeg = sun.rise?.let { sunAzimuth(it.toInstant(), lat, lon) },
+            sunSetAzimuthDeg = sun.set?.let { sunAzimuth(it.toInstant(), lat, lon) },
+            moonPhase = MoonIllumination.compute().on(now).at(lat, lon).execute().closestPhase,
         )
     }
+
+    fun sunAzimuth(t: Instant, lat: Double, lon: Double): Double =
+        SunPosition.compute().on(t).at(lat, lon).execute().azimuth
+
+    /**
+     * Moon phase emoji. The emoji show the moon as seen from the northern hemisphere (a waxing
+     * crescent lit on the right); in the southern hemisphere the moon looks mirrored, so the waxing
+     * and waning emoji are swapped there.
+     */
+    fun moonEmoji(phase: MoonPhase.Phase, southern: Boolean): String {
+        val north = when (phase) {
+            MoonPhase.Phase.NEW_MOON -> "🌑"
+            MoonPhase.Phase.WAXING_CRESCENT -> "🌒"
+            MoonPhase.Phase.FIRST_QUARTER -> "🌓"
+            MoonPhase.Phase.WAXING_GIBBOUS -> "🌔"
+            MoonPhase.Phase.FULL_MOON -> "🌕"
+            MoonPhase.Phase.WANING_GIBBOUS -> "🌖"
+            MoonPhase.Phase.LAST_QUARTER -> "🌗"
+            MoonPhase.Phase.WANING_CRESCENT -> "🌘"
+        }
+        if (!southern) return north
+        return when (north) {
+            "🌒" -> "🌘"; "🌘" -> "🌒"
+            "🌓" -> "🌗"; "🌗" -> "🌓"
+            "🌔" -> "🌖"; "🌖" -> "🌔"
+            else -> north
+        }
+    }
+
 }

@@ -63,6 +63,11 @@ direction of movement is indicated by an arrow (triangle with no fill).
 >   - Altitude is above mean sea level where the phone provides it (Android 14+), otherwise GPS ellipsoid height.
 >   - Without a fix, the sun/moon/UV figures use the map centre and say so.
 >   - Rise/set times are for today, local time.
+>   - **Additions (2026-12-02, #5):**
+>     - Position has "Share map link" (a Google Maps `maps/search/?api=1&query=lat,lon` link through the share sheet) and "Copy lat,long" (clipboard). Both use decimal degrees with 6 decimals and no space (`-31.950527,115.860457`), whatever the angle format. The Pin dialog has the same two actions for the map centre.
+>     - Sunrise and sunset show the sun's bearing at that moment (e.g. `054° NE`), smaller and greyer than the time.
+>     - Moon phase is shown as an emoji (8 phases, from commons-suncalc's closest phase). The emoji show the northern-hemisphere view, so in the southern hemisphere waxing and waning are swapped to match what you see.
+>     - A Time section at the bottom shows the current time and the last fix time, each in local time and UTC as ISO 8601 to the second (`2026-12-02T14:32:05+08:00`, `2026-12-02T06:32:05Z`), plus the fix age. "Last fix" moved there from Position.
 >   - The UV figures are labelled as a clear-sky estimate.
 > - Location (M2): the permission is requested the first time the map opens. GPS and the compass run only while the map screen is visible (track recording will hold GPS on in M6). Updates arrive every 1 s from the GPS provider.
 

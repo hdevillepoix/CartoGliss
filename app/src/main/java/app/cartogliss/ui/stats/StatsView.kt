@@ -18,13 +18,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.cartogliss.astro.Astro
 import app.cartogliss.astro.AstroInfo
 import app.cartogliss.geo.Coords
+import app.cartogliss.geo.Geo
+import app.cartogliss.geo.Times
+import app.cartogliss.ui.screens.SharePositionButtons
 import app.cartogliss.geo.Units
 import app.cartogliss.location.Fix
 import app.cartogliss.settings.Settings
@@ -39,7 +45,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private val HM = DateTimeFormatter.ofPattern("HH:mm")
-private val HMS = DateTimeFormatter.ofPattern("HH:mm:ss")
 
 /**
  * Stats view. Uses the GPS position when there is one, otherwise the map centre (labelled as such)
@@ -84,10 +89,8 @@ fun StatsView(
             Row2("Longitude", Coords.formatLon(fix.lon, settings.angleFormat), mono = true)
             Row2("Altitude", fix.altitudeM?.let { Units.altitude(it, settings.distanceUnit) } ?: "—")
             Row2("Accuracy", fix.accuracyM?.let { Units.distance(it.toDouble(), settings.distanceUnit) } ?: "—")
-            val ageS = fix.ageMs(nowNanos) / 1000
-            val at = Instant.ofEpochMilli(fix.timeMs).atZone(ZoneId.systemDefault())
-            Row2("Last fix", "${HMS.format(at)}  (${ageLabel(ageS)})")
             Row2("Speed", fix.speedMps?.let { Units.speed(it.toDouble(), settings.speedUnit) } ?: "—")
+            SharePositionButtons(fix.lat, fix.lon)
         }
 
         Section(if (fix == null) "Sun & Moon (at map centre)" else "Sun & Moon")
@@ -95,10 +98,15 @@ fun StatsView(
         if (a == null) {
             Row2("", "…")
         } else {
-            Row2("Sunrise", a.sunRise?.let(HM::format) ?: if (a.sunAlwaysUp) "sun up all day" else if (a.sunAlwaysDown) "sun down all day" else "—")
-            Row2("Sunset", a.sunSet?.let(HM::format) ?: "—")
+            Row2(
+                "Sunrise",
+                a.sunRise?.let(HM::format) ?: if (a.sunAlwaysUp) "sun up all day" else if (a.sunAlwaysDown) "sun down all day" else "—",
+                sub = a.sunRiseAzimuthDeg?.let(::bearingLabel),
+            )
+            Row2("Sunset", a.sunSet?.let(HM::format) ?: "—", sub = a.sunSetAzimuthDeg?.let(::bearingLabel))
             Row2("Moonrise", a.moonRise?.let(HM::format) ?: "—")
             Row2("Moonset", a.moonSet?.let(HM::format) ?: "—")
+            a.moonPhase?.let { Row2("Moon phase", Astro.moonEmoji(it, southern = lat < 0)) }
             Row2("Sun elevation", String.format(Locale.ROOT, "%.1f°", a.sunElevationDeg))
             Row2("UV index now", String.format(Locale.ROOT, "%.1f", a.uvNow))
             Row2(
@@ -113,8 +121,23 @@ fun StatsView(
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+
+        Section("Time")
+        @Suppress("UNUSED_EXPRESSION") nowNanos // ticks every second
+        val now = Instant.now()
+        val zone = ZoneId.systemDefault()
+        Row2("Local", Times.isoLocal(now, zone), mono = true, wide = true)
+        Row2("UTC", Times.isoUtc(now), mono = true, wide = true)
+        if (fix != null) {
+            val fixAt = Instant.ofEpochMilli(fix.timeMs)
+            Row2("Last fix", Times.isoLocal(fixAt, zone), mono = true, wide = true)
+            Row2("Fix (UTC)", Times.isoUtc(fixAt), mono = true, wide = true)
+            Row2("Fix age", ageLabel(fix.ageMs(nowNanos) / 1000))
+        }
     }
 }
+
+private fun bearingLabel(deg: Double) = String.format(Locale.ROOT, "%03.0f° %s", deg, Geo.compass16(deg))
 
 private fun ageLabel(s: Long): String = when {
     s < 60 -> "${s} s ago"
@@ -134,14 +157,26 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun Row2(label: String, value: String, mono: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text(label, modifier = Modifier.weight(0.4f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            value,
-            modifier = Modifier.weight(0.6f),
-            fontWeight = FontWeight.Medium,
-            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
-        )
+private fun Row2(label: String, value: String, mono: Boolean = false, sub: String? = null, wide: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
+        // Wide rows (ISO timestamps) give the value more room and a smaller font, so it stays on one line.
+        Text(label, modifier = Modifier.weight(if (wide) 0.28f else 0.4f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.weight(if (wide) 0.72f else 0.6f), verticalAlignment = Alignment.Bottom) {
+            Text(
+                value,
+                fontSize = if (wide) 13.sp else TextUnit.Unspecified,
+                fontWeight = FontWeight.Medium,
+                fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+            )
+            // Secondary detail, less prominent than the value (e.g. the sun's bearing at sunrise).
+            sub?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(start = 10.dp),
+                )
+            }
+        }
     }
 }
